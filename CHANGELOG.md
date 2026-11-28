@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Fixes from the November 2026 code review:
+
+- One world text material per font. Folders are created through the AssetDatabase, parents included.
+
 ## 0.1.0
 
 - `AssetIdTag`, `GrayboxBuilder`.

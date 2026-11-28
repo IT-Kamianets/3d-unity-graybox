@@ -39,11 +39,7 @@ namespace ITKamianets.Engine.Graybox.EditorTools
 		/// </summary>
 		public static Material Mat(string name, Color colour, string directory = DefaultMaterialDirectory, float smoothness = 0.12f)
 		{
-			if (!AssetDatabase.IsValidFolder(directory))
-			{
-				var parent = System.IO.Path.GetDirectoryName(directory).Replace('\\', '/');
-				AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(directory));
-			}
+			EnsureFolder(directory);
 			var path = directory + "/" + name + ".mat";
 			var material = AssetDatabase.LoadAssetAtPath<Material>(path);
 			if (material == null)
@@ -59,29 +55,53 @@ namespace ITKamianets.Engine.Graybox.EditorTools
 			return material;
 		}
 
-		static Material _worldText;
+		// One world text material per font and folder: each font has its own atlas texture.
+		static readonly System.Collections.Generic.Dictionary<string, Material> WorldTextMaterials = new System.Collections.Generic.Dictionary<string, Material>();
 
 		/// <summary>
 		/// The material world text (TextMesh) is drawn with: the built-in font shader ignores depth, so text shows through walls;
-		/// <c>Temnorid/WorldText</c> (in this package) is depth-tested. Saved as <c>&lt;directory&gt;/WorldText.mat</c>.
+		/// <c>Temnorid/WorldText</c> (in this package) is depth-tested. Saved as <c>&lt;directory&gt;/WorldText.mat</c> for the
+		/// built-in font and <c>&lt;directory&gt;/WorldText-&lt;font&gt;.mat</c> for any other.
 		/// </summary>
 		public static Material WorldTextMaterial(Font font, string directory = DefaultMaterialDirectory)
 		{
-			if (_worldText == null)
+			var builtIn = font == null || font.name == "LegacyRuntime" || font.name == "Arial";
+			var fileName = builtIn ? "WorldText" : "WorldText-" + SafeName(font.name);
+			var path = directory + "/" + fileName + ".mat";
+			if (WorldTextMaterials.TryGetValue(path, out var cached) && cached != null) return cached;
+
+			var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+			if (material == null)
 			{
-				var path = directory + "/WorldText.mat";
-				_worldText = AssetDatabase.LoadAssetAtPath<Material>(path);
-				if (_worldText == null)
-				{
-					System.IO.Directory.CreateDirectory(directory);
-					_worldText = new Material(font.material);
-					AssetDatabase.CreateAsset(_worldText, path);
-				}
-				_worldText.shader = Shader.Find("Temnorid/WorldText");
-				_worldText.mainTexture = font.material.mainTexture;
-				EditorUtility.SetDirty(_worldText);
+				EnsureFolder(directory);
+				material = font != null ? new Material(font.material) : new Material(Shader.Find("Temnorid/WorldText"));
+				AssetDatabase.CreateAsset(material, path);
 			}
-			return _worldText;
+			material.shader = Shader.Find("Temnorid/WorldText");
+			if (font != null) material.mainTexture = font.material.mainTexture;
+			EditorUtility.SetDirty(material);
+			WorldTextMaterials[path] = material;
+			return material;
+		}
+
+		static string SafeName(string name)
+		{
+			var chars = name.ToCharArray();
+			for (var i = 0; i < chars.Length; i++)
+				if (!char.IsLetterOrDigit(chars[i]) && chars[i] != '-' && chars[i] != '_') chars[i] = '_';
+			return new string(chars);
+		}
+
+		/// <summary>Creates <paramref name="directory"/> (for example <c>Assets/Graybox/Materials</c>) and any missing parents through the AssetDatabase, so Unity knows about every folder.</summary>
+		public static void EnsureFolder(string directory)
+		{
+			directory = directory.Replace(System.IO.Path.DirectorySeparatorChar, '/').TrimEnd('/');
+			if (AssetDatabase.IsValidFolder(directory)) return;
+			var slash = directory.LastIndexOf('/');
+			if (slash <= 0) return;
+			var parent = directory.Substring(0, slash);
+			EnsureFolder(parent);
+			AssetDatabase.CreateFolder(parent, directory.Substring(slash + 1));
 		}
 
 		/// <summary>
