@@ -1,5 +1,5 @@
 // Text in the world (TextMesh) that is hidden by walls: the built-in font shader ignores depth.
-Shader "Temnorid/WorldText"
+Shader "ITKP/WorldText"
 {
 	Properties
 	{

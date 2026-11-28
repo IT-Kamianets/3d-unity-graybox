@@ -55,12 +55,15 @@ namespace ITKamianets.Engine.Graybox.EditorTools
 			return material;
 		}
 
+		/// <summary>The depth-tested world text shader shipped in this package (<c>ITKP/WorldText</c>).</summary>
+		public static Shader WorldTextShader => Shader.Find("ITKP/WorldText");
+
 		// One world text material per font and folder: each font has its own atlas texture.
 		static readonly System.Collections.Generic.Dictionary<string, Material> WorldTextMaterials = new System.Collections.Generic.Dictionary<string, Material>();
 
 		/// <summary>
 		/// The material world text (TextMesh) is drawn with: the built-in font shader ignores depth, so text shows through walls;
-		/// <c>Temnorid/WorldText</c> (in this package) is depth-tested. Saved as <c>&lt;directory&gt;/WorldText.mat</c> for the
+		/// <c>ITKP/WorldText</c> (in this package) is depth-tested. Saved as <c>&lt;directory&gt;/WorldText.mat</c> for the
 		/// built-in font and <c>&lt;directory&gt;/WorldText-&lt;font&gt;.mat</c> for any other.
 		/// </summary>
 		public static Material WorldTextMaterial(Font font, string directory = DefaultMaterialDirectory)
@@ -74,10 +77,10 @@ namespace ITKamianets.Engine.Graybox.EditorTools
 			if (material == null)
 			{
 				EnsureFolder(directory);
-				material = font != null ? new Material(font.material) : new Material(Shader.Find("Temnorid/WorldText"));
+				material = font != null ? new Material(font.material) : new Material(WorldTextShader);
 				AssetDatabase.CreateAsset(material, path);
 			}
-			material.shader = Shader.Find("Temnorid/WorldText");
+			material.shader = WorldTextShader;
 			if (font != null) material.mainTexture = font.material.mainTexture;
 			EditorUtility.SetDirty(material);
 			WorldTextMaterials[path] = material;
