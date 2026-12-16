@@ -2,6 +2,26 @@
 
 Building a game's first playable from Unity primitives, on the IT Kamianets 3D Engine.
 
+## Install
+
+In Unity open Window > Package Manager > + > Add package from git URL and enter the URL with the version tag:
+
+```text
+https://github.com/IT-Kamianets/3d-unity-graybox.git#v<version>
+```
+
+or add it to `Packages/manifest.json` of the game (pin a tag, never a branch):
+
+```json
+{
+  "dependencies": {
+    "com.itkamianets.3d-unity-graybox": "https://github.com/IT-Kamianets/3d-unity-graybox.git#v0.2.0"
+  }
+}
+```
+
+The versions are the tags `v0.2.0`, `v0.3.0` and so on, listed on the [releases page](https://github.com/IT-Kamianets/3d-unity-graybox/releases) with their changelog. Unity needs 6000.6 or newer.
+
 ### Logic
 
 - `AssetIdTag` (runtime) puts a stable id such as `monsters/goblin` or `props/chest` on anything that will later get a real model. Whatever shape draws it today, the id says what it is, so a model can replace the primitive without touching the gameplay.
