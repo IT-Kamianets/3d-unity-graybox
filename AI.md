@@ -5,7 +5,7 @@ asset id on everything that will later get a real model, and Editor helpers that
 materials and world text, so scene builders stay short and can be run again to rebuild a level. Namespaces
 `ITKamianets.Engine.Graybox` (Runtime) and `ITKamianets.Engine.Graybox.EditorTools` (Editor); assemblies
 `ITKamianets.Engine.Graybox` and `ITKamianets.Engine.Graybox.Editor` (Editor only, no references). No
-dependencies, no tests yet. Unity 6000.6. Version in `package.json`.
+dependencies, no tests yet. Unity 6000.7. Version in `package.json`.
 
 ## Public API by file
 
@@ -42,7 +42,7 @@ dependencies, no tests yet. Unity 6000.6. Version in `package.json`.
 ## Verification honesty
 
 CI does not run Unity (no license): C# and the shader are not compiled and no tests run there. CI checks the
-changeset, `package.json`, the `.meta` pairs and the release step. Compile and test in Unity 6000.6 before
+changeset, `package.json`, the `.meta` pairs and the release step. Compile and test in Unity 6000.7 before
 opening a pull request and say so in it.
 
 ## Releasing

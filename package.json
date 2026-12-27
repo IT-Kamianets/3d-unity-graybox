@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "displayName": "Unity Graybox",
   "description": "Building a game's first playable from Unity primitives: stable asset ids on everything that will later get a real model, and Editor helpers that make primitives and plain materials, so scene builders stay short.",
-  "unity": "6000.6",
+  "unity": "6000.7",
   "keywords": [
     "graybox",
     "prototype",
